@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cuenta - Foto y Video Profesional</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow">
+    <div class="container">
+        <a class="navbar-brand" href="#">Foto & Video</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="/index">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="/servicios">Servicios</a></li>
+                <li class="nav-item"><a class="nav-link" href="/galeria">Galería</a></li>
+                <li class="nav-item"><a class="nav-link" href="/contacto">Contáctanos</a></li>
+                <li class="nav-item">
+                    <span class="nav-link text-white">
+                        <i class="fas fa-user-circle"></i> <span th:text="${nombreUsuario}">Usuario</span>
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link btn btn-outline-danger rounded-pill ms-lg-3 px-4" href="/perfil/logout">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="hero-video">
+    <video autoplay muted loop playsinline>
+        <source src="/videos/camara.mp4" type="video/mp4">
+    </video>
+    <div class="overlay">
+        <h1>
+            BIENVENIDO,
+            <span th:text="${nombreUsuario}"></span>
+        </h1>
+        <p>Gestiona tus servicios y reservas</p>
+    </div>
+</header>
+
+<main class="container my-5">
+
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                             style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="ms-4">
+                            <h3 class="mb-1">¡Hola, <span th:text="${nombreUsuario}">Usuario</span>!</h3>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-envelope"></i> <span th:text="${emailUsuario}">correo@ejemplo.com</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-shopping-cart"></i> Mi Carrito de Servicios</h4>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(servicios)}" class="text-center py-5">
+                        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">No tienes servicios añadidos al carrito</h5>
+                        <a href="/servicios" class="btn btn-primary mt-3">
+                            <i class="fas fa-plus"></i> Añadir Servicios
+                        </a>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(servicios)}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Servicio</th>
+                                    <th>Descripción</th>
+                                    <th class="text-end">Precio</th>
+                                    <th class="text-center">Acción</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="servicio, iterStat : ${servicios}">
+                                    <td>
+                                        <strong th:text="${servicio.nombre}">Fotografía de Bodas</strong>
+                                    </td>
+                                    <td class="text-muted" th:text="${servicio.descripcion}">Cobertura completa</td>
+                                    <td class="text-end">
+                                        <strong class="text-primary">S/ <span th:text="${#numbers.formatDecimal(servicio.precio, 0, 'COMMA', 2, 'POINT')}">500.00</span></strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <form th:action="@{/sesion/eliminar-servicio}" method="post" style="display:inline;">
+                                            <input type="hidden" name="servicioIndex" th:value="${iterStat.index}" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('¿Eliminar este servicio del carrito?')">
+                                                <i class="fas fa-trash"></i> Quitar
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="border-top pt-3 mt-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">Total a Pagar:</h5>
+                                <h3 class="text-primary mb-0">
+                                    S/ <span th:text="${totalPagar}">0.00</span>
+                                </h3>
+                            </div>
+                            <form th:action="@{/sesion/procesar-pago}" method="post">
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    <i class="fas fa-credit-card"></i> Proceder al Pago (Contratar)
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-download"></i> Mis Reportes</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Descarga el resumen de tus servicios contratados (solo después de pagar)</p>
+
+                    <form th:action="@{/sesion/descargar-reporte}" method="get" class="mb-3">
+                        <button type="submit" class="btn btn-info w-100" th:disabled="${!#lists.isEmpty(servicios)}">
+                            <i class="fas fa-file-pdf"></i> Descargar Reporte PDF
+                        </button>
+                    </form>
+
+                    <form th:action="@{/sesion/descargar-reporte-excel}" method="get">
+                        <button type="submit" class="btn btn-outline-info w-100" th:disabled="${!#lists.isEmpty(servicios)}">
+                            <i class="fas fa-file-excel"></i> Descargar Excel
+                        </button>
+                    </form>
+
+                    <small class="text-muted d-block mt-2" th:if="${!#lists.isEmpty(servicios)}">
+                        <i class="fas fa-info-circle"></i> Debes finalizar el pago para descargar los reportes.
+                    </small>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/servicios" class="btn btn-outline-primary">
+                            <i class="fas fa-plus-circle"></i> Agregar Más Servicios
+                        </a>
+                        <a href="/verContratos" class="btn btn-outline-primary">
+                            <i class="fas fa-file-contract"></i> Ver Mis Contratos
+                        </a>
+                        <a href="/galeria" class="btn btn-outline-primary">
+                            <i class="fas fa-images"></i> Ver Galería
+                        </a>
+                        <a href="/contacto" class="btn btn-outline-primary">
+                            <i class="fas fa-envelope"></i> Contáctanos
+                        </a>
+                        <hr>
+                        <a href="/perfil/logout" class="btn btn-danger">
+                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer py-5 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 text-center text-md-start mb-3 mb-md-0">
+                <h5 class="text-white">Contacto</h5>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-map-marker-alt"></i> Av. Parra 204, Arequipa</li>
+                    <li><i class="fas fa-phone"></i> +51 987 654 321</li>
+                    <li><i class="fas fa-envelope"></i> info@fotovideo.pe</li>
+                </ul>
+            </div>
+            <div class="col-md-4 text-center mb-3 mb-md-0">
+                <h5 class="text-white">Síguenos</h5>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center text-md-end">
+                <h5 class="text-white">Enlaces Rápidos</h5>
+                <ul class="list-unstyled">
+                    <li><a href="/index" class="text-decoration-none text-white-50">Inicio</a></li>
+                    <li><a href="/servicios" class="text-decoration-none text-white-50">Servicios</a></li>
+                    <li><a href="/galeria" class="text-decoration-none text-white-50">Galería</a></li>
+                    <li><a href="/contacto" class="text-decoration-none text-white-50">Contáctanos</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="text-white-50 my-4">
+        <div class="text-center">
+            <p class="mb-0">&copy; 2025 Foto & Video Profesional. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
